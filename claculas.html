@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>CALCULAS – AI Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net"/>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" defer></script>
+  <style>
+    /* Your provided CSS variables and base styles */
+    :root {
+      --main-bg: #191b28;
+      --accent: #52e5e7;
+      --input-bg: #222436;
+      --btn-bg: #262840;
+      --text: #f3f7fa;
+      --error: #ff4489;
+      --highlight: #fae17c;
+      --shadow: 0 4px 48px rgba(102,80,209,0.08);
+      --round: 18px;
+    }
+    body {
+      background: linear-gradient(135deg, var(--main-bg), #2b5876 100%);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Montserrat', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Enhanced background with particles effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 20% 80%, rgba(120, 255, 214, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 20%, rgba(255, 120, 200, 0.1) 0%, transparent 50%),
+                  radial-gradient(circle at 40% 40%, rgba(82, 229, 231, 0.05) 0%, transparent 50%);
+      z-index: -1;
+      animation: backgroundShift 20s ease-in-out infinite;
+    }
+    
+    @keyframes backgroundShift {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .page { 
+      display: none; 
+      width: 100vw; 
+      min-height: 100vh; 
+      align-items: center; 
+      justify-content: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+    .show { display: flex !important; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Enhanced Landing Page Styles */
+    .landing-glass {
+      background: rgba(31, 35, 56, 0.95);
+      border-radius: 28px;
+      box-shadow: 0 8px 50px rgba(37, 199, 255, 0.2), 
+                  0 4px 30px rgba(58, 223, 255, 0.15),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      padding: 50px 40px 42px 40px; 
+      max-width: 480px; 
+      width: 95vw;
+      backdrop-filter: blur(12px);
+      display: flex; 
+      flex-direction: column; 
+      align-items: center;
+      border: 2px solid rgba(54, 226, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+      animation: glassGlow 3s ease-in-out infinite alternate;
+    }
+    
+    @keyframes glassGlow {
+      0% { box-shadow: 0 8px 50px rgba(37, 199, 255, 0.2), 0 4px 30px rgba(58, 223, 255, 0.15); }
+      100% { box-shadow: 0 12px 60px rgba(37, 199, 255, 0.3), 0 6px 40px rgba(58, 223, 255, 0.25); }
+    }
+    
+    .landing-glass::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(54, 226, 255, 0.03), transparent);
+      animation: shimmer 4s linear infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .landing-title {
+      font-size: 2.8em; 
+      letter-spacing: 0.25em; 
+      font-weight: 900;
+      background: linear-gradient(90deg, #42def7 0%, #58a0ff 50%, #c885ff 100%);
+      -webkit-background-clip: text; 
+      background-clip: text; 
+      color: transparent;
+      text-align: center; 
+      text-shadow: 0 0 30px rgba(82, 229, 231, 0.6);
+      margin-bottom: 15px;
+      animation: titlePulse 2s ease-in-out infinite alternate;
+      position: relative;
+      z-index: 1;
+    }
+    
+    @keyframes titlePulse {
+      0% { filter: drop-shadow(0 0 20px rgba(182, 255, 244, 0.8)); }
+      100% { filter: drop-shadow(0 0 40px rgba(33, 117, 255, 0.9)); }
+    }
+    
+    .landing-desc {
+      color: #e8fbff; 
+      font-size: 1.2em; 
+      text-align: center; 
+      margin-bottom: 18px;
+      text-shadow: 0 0 15px rgba(55, 255, 249, 0.4);
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .featured {
+      text-align: center; 
+      color: #7ee2ff; 
+      font-size: 1.1em;
+      margin-bottom: 28px; 
+      line-height: 1.7; 
+      text-shadow: 0 0 12px rgba(55, 255, 249, 0.3);
+      position: relative;
+      z-index: 1;
+    }
+    
+    .cta-row { 
+      display: flex; 
+      gap: 18px; 
+      justify-content: center; 
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+    
+    .cta-btn {
+      padding: 16px 42px; 
+      font-size: 1.15em; 
+      border: none; 
+      border-radius: 12px; 
+      font-weight: 700; 
+      background: linear-gradient(90deg, #51e9fe, #58a0ff 80%);
+      color: #16172a; 
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 20px rgba(54, 226, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .cta-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .cta-btn:hover::before {
+      left: 100%;
+    }
+    
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(54, 226, 255, 0.4);
+    }
+    
+    .cta-btn.secondary {
+      background: transparent;
+      color: #36e2ff;
+      border: 2px solid #36e2ff;
+      box-shadow: 0 4px 20px rgba(54, 226, 255, 0.1);
+    }
+    
+    .cta-btn.secondary:hover {
+      background: rgba(55, 220, 250, 0.1);
+      color: #fff;
+      box-shadow: 0 8px 30px rgba(54, 226, 255, 0.3);
+    }
+
+    /* Enhanced Auth Page Styles */
+    .auth-glass {
+      background: rgba(34, 36, 54, 0.98);
+      border-radius: var(--round);
+      box-shadow: var(--shadow), 0 8px 40px rgba(82, 229, 231, 0.15);
+      padding: 42px 38px 30px 38px; 
+      max-width: 420px; 
+      width: 94vw;
+      backdrop-filter: blur(10px); 
+      display: flex; 
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch; 
+      border: 1.5px solid rgba(82, 229, 231, 0.3);
+      margin: 50px 0 0 0;
+      animation: slideUp 0.6s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .auth-title {
+      font-size: 2.2em; 
+      font-weight: 900; 
+      letter-spacing: 0.2em;
+      background: linear-gradient(90deg, #42def7 0%, #58a0ff 50%, #c885ff 100%);
+      -webkit-background-clip: text; 
+      background-clip: text; 
+      color: transparent; 
+      text-align: center;
+      margin-bottom: 8px;
+      animation: glowpulse 1.8s infinite alternate;
+    }
+    
+    .auth-sub { 
+      color: #53e6c1; 
+      font-size: 1.1em; 
+      text-align: center;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px rgba(83, 230, 193, 0.5);
+    }
+    
+    .form-group {
+      margin-bottom: 18px; 
+      width: 100%;
+    }
+    
+    .form-label {
+      color: var(--accent); 
+      margin-bottom: 6px; 
+      display: block;
+      font-weight: 500;
+      font-size: 0.95em;
+    }
+    
+    .form-input {
+      width: 100%; 
+      padding: 13px 15px;
+      font-size: 1.05em;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1.5px solid #3ca7a5;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+    
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px rgba(82, 229, 231, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    .auth-btn {
+      width: 100%;
+      margin-top: 15px;
+      padding: 14px 0;
+      font-size: 1.1em;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, var(--accent), #3ca7a5);
+      color: #181b22;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(82, 229, 231, 0.2);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(82, 229, 231, 0.3);
+    }
+    
+    .auth-footer {
+      text-align: center;
+      margin-top: 20px;
+      color: #a0b3c7;
+    }
+    
+    .auth-link {
+      color: var(--accent);
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+    
+    .auth-link:hover {
+      color: #7ee2ff;
+      text-decoration: underline;
+    }
+    
+    .error-text { 
+      color: var(--error); 
+      font-size: 0.9em; 
+      margin-top: 5px;
+      min-height: 1.2em;
+    }
+
+    /* Your provided bot styles with enhancements */
+    .container {
+      background: rgba(34,36,54,0.99);
+      border-radius: var(--round);
+      box-shadow: var(--shadow), 0 8px 40px rgba(82, 229, 231, 0.1);
+      margin: 44px 0 16px 0;
+      padding: 34px 28px 24px 28px;
+      max-width: 420px;
+      width: 90vw;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: stretch;
+      position: relative;
+      transition: background 0.3s;
+      border: 1px solid rgba(82, 229, 231, 0.2);
+    }
+    
+    .title-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    
+    .calculas-name {
+      margin: 0;
+      font-family: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+      font-weight: 900;
+      font-size: 2.3em;
+      letter-spacing: 0.30em;
+      color: #37fff5;
+      background: linear-gradient(90deg, #42def7 0%, #58a0ff 50%, #c885ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px #58aaff90);
+      text-shadow: 0 2px 32px #53cdf944, 0 0 10px #37fff599;
+      animation: glowpulse 1.8s infinite alternate cubic-bezier(.4,.2,.6,1);
+    }
+    
+    .calculas-subtitle {
+      display: block;
+      font-size: 0.45em;
+      margin-top: 0.12em;
+      color: #53e6c1;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+      filter: none;
+      text-shadow: none;
+    }
+    
+    @keyframes glowpulse {
+      from { filter: drop-shadow(0 0 20px #b6fff4) }
+      to   { filter: drop-shadow(0 0 34px #2175ffbb) }
+    }
+    
+    .mode-switch {
+      background: var(--btn-bg);
+      border: none;
+      color: var(--accent);
+      border-radius: 30%;
+      width: 38px;
+      height: 38px;
+      font-size: 1.3em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(82,229,231,0.05);
+      transition: all 0.3s ease;
+      margin-left: 8px;
+    }
+    
+    .mode-switch:hover {
+      transform: rotate(90deg);
+      box-shadow: 0 6px 20px rgba(82,229,231,0.2);
+    }
+    
+    #query {
+      padding: 13px 12px;
+      font-size: 1.14em;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid #3ca7a5;
+      border-radius: 9px;
+      outline: none;
+      margin-bottom: 2px;
+      transition: all 0.3s ease;
+    }
+    
+    #query:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 15px rgba(82, 229, 231, 0.3);
+      transform: translateY(-1px);
+    }
+    
+    #query.error {
+      border-color: var(--error);
+      box-shadow: 0 0 0 2px var(--error);
+    }
+    
+    .calc-btns {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    
+    .calc-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--accent), #3ca7a5);
+      color: #181b22;
+      font-size: 1.11em;
+      font-weight: 600;
+      padding: 12px 0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(82,229,231,0.07);
+      transition: all 0.2s ease;
+    }
+    
+    .calc-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(82,229,231,0.2);
+    }
+    
+    .calc-btn:active {
+      background: #268c99;
+      color: #fff;
+    }
+    
+    .secondary-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      box-shadow: none;
+      font-weight: 400;
+      padding: 12px 0;
+    }
+    
+    .secondary-btn:hover {
+      background: rgba(82, 229, 231, 0.1);
+    }
+    
+    .flex-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: -6px;
+      justify-content: stretch;
+    }
+    
+    #result {
+      background: #202236;
+      border-radius: 9px;
+      padding: 16px;
+      min-height: 2.2em;
+      font-size: 1.19em;
+      margin-bottom: 1px;
+      color: var(--highlight);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(250, 225, 124, 0.1);
+    }
+    
+    #explanation {
+      background: #16172a;
+      color: #a7e1ff;
+      border-radius: 7px;
+      padding: 12px 16px;
+      margin-top: 3px;
+      min-height: 1.5em;
+      font-size: 1em;
+      line-height: 1.5em;
+      border: 1px solid rgba(167, 225, 255, 0.1);
+    }
+    
+    #history {
+      background: #222436;
+      border-radius: 8px;
+      padding: 10px 4px;
+      flex-direction: column;
+      font-size: 0.96em;
+      color: #ffe495;
+      margin-top: 8px;
+      max-height: 90px;
+      overflow-y: auto;
+      word-break: break-all;
+      border: 1px solid rgba(255, 228, 149, 0.1);
+    }
+    
+    .history-item {
+      margin: 3.5px 6px;
+      cursor: pointer;
+      opacity: 0.87;
+      transition: all 0.2s ease;
+      padding: 3.5px;
+      border-radius: 5px;
+    }
+    
+    .history-item:hover {
+      background: rgba(82,229,231,0.19);
+      color: #fff;
+      opacity: 1.0;
+      transform: translateX(3px);
+    }
+    
+    .error-msg {
+      color: var(--error);
+      margin: 6px 0 -5px 4px;
+      font-size: 0.98em;
+    }
+    
+    .voice-btn {
+      background: var(--btn-bg);
+      color: var(--accent);
+      font-size: 1.35em;
+      border: none;
+      margin-left: 7px;
+      border-radius: 55%;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+      vertical-align: middle;
+      box-shadow: 0 2px 11px rgba(231,52,149,0.045);
+      transition: all 0.3s ease;
+    }
+    
+    .voice-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 20px rgba(82, 229, 231, 0.3);
+    }
+    
+    .logout-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1.5px solid var(--accent);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.9em;
+      cursor: pointer;
+      margin-left: 8px;
+      transition: all 0.2s ease;
+    }
+    
+    .logout-btn:hover {
+      background: rgba(82, 229, 231, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    @media (max-width: 600px) {
+      .container, .auth-glass, .landing-glass {padding: 20px 15px;}
+      #result, #explanation {font-size: 1em;}
+      .calculas-name {font-size: 1.8em;}
+      .landing-title {font-size: 2.2em;}
+      .cta-row {flex-direction: column; gap: 12px;}
+      .cta-btn {width: 100%;}
+    }
+  </style>
+</head>
+<body>
+  <!-- Landing Page -->
+  <div id="landing" class="page show">
+    <div class="landing-glass">
+      <div class="landing-title">CALCULAS</div>
+      <div class="landing-desc">Next-gen <strong>AI Calculator</strong> powered by Gemini 2.5<br>Smart calculations with beautiful explanations</div>
+      <div class="featured">🧮 20+ Calculator Types &nbsp;|&nbsp; ✨ Step-by-step AI explanations<br>🎤 Voice Input &nbsp;|&nbsp; 📊 History & Memory &nbsp;|&nbsp; 🎨 Beautiful UI</div>
+      <div class="cta-row">
+        <button class="cta-btn" onclick="showPage('signup')">Start Calculating</button>
+        <button class="cta-btn secondary" onclick="showPage('login')">Sign In</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Signup Page -->
+  <div id="signup" class="page">
+    <div class="auth-glass">
+      <div class="auth-title">CALCULAS</div>
+      <div class="auth-sub">Create your free account</div>
+      <form id="signupForm" onsubmit="handleSignUp(event)">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="signupName" placeholder="Enter your full name" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="signupEmail" placeholder="Enter your email" required/>
+          <div class="error-text" id="signupEmailError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="signupPassword" placeholder="Create a password (min. 6 characters)" required minlength="6"/>
+          <div class="error-text" id="signupPasswordError"></div>
+        </div>
+        <button type="submit" class="auth-btn">Create Account</button>
+      </form>
+      <div class="auth-footer">Already have an account?
+        <span class="auth-link" onclick="showPage('login')">Sign In</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Login Page -->
+  <div id="login" class="page">
+    <div class="auth-glass">
+      <div class="auth-title">CALCULAS</div>
+      <div class="auth-sub">Welcome back!</div>
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email" required/>
+          <div class="error-text" id="loginEmailError"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required/>
+          <div class="error-text" id="loginPasswordError"></div>
+        </div>
+        <button type="submit" class="auth-btn">Sign In</button>
+      </form>
+      <div class="auth-footer">Don't have an account?
+        <span class="auth-link" onclick="showPage('signup')">Sign Up</span>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Bot Page: Enhanced with your CSS -->
+  <div id="botpage" class="page">
+    <div class="container" id="mainbox">
+      <div class="title-section">
+        <h2 class="calculas-name">CALCULAS
+          <span class="calculas-subtitle">Gemini 2.5</span>
+        </h2>
+        <div>
+          <button class="mode-switch" onclick="toggleDarkMode()" title="Toggle theme">☀</button>
+          <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+      </div>
+      <input id="query" type="text" autocomplete="off" placeholder="Type any calculation, e.g. 32*7.5, BMI 78kg 168cm, convert 10 USD to INR..." onkeyup="event.key==='Enter'&&calculate()"/>
+      <div class="calc-btns">
+        <button class="calc-btn" onclick="calculate()">Calculate</button>
+        <button class="calc-btn secondary-btn" onclick="clearAll()" title="Clear fields">Clear</button>
+        <button class="voice-btn" onclick="startVoice()" title="Voice input">🎙</button>
+        <button class="calc-btn secondary-btn" onclick="copyResult()" title="Copy">Copy</button>
+      </div>
+      <div class="flex-row">
+        <div id="result"></div>
+      </div>
+      <div id="explanation"></div>
+      <div id="history"></div>
+    </div>
+  </div>
+  
+  <script>
+    // Multi-page navigation with enhanced animations
+    function showPage(which) {
+      const pages = ['landing','signup','login','botpage'];
+      pages.forEach(id => {
+        const element = document.getElementById(id);
+        if (element.classList.contains('show')) {
+          element.style.animation = 'fadeOut 0.3s ease-in';
+          setTimeout(() => {
+            element.classList.remove('show');
+            element.style.animation = '';
+          }, 300);
+        }
+      });
+      
+      setTimeout(() => {
+        document.getElementById(which).classList.add('show');
+      }, 300);
+    }
+
+    // Enhanced signup/login with better UX
+    function handleSignUp(e) {
+      e.preventDefault();
+      clearErrors();
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      
+      if (!validateEmail(email)) return;
+      if (!validatePassword(password)) return;
+      if (localStorage.getItem(`user-${email}`)) { 
+        showError('signupEmailError', 'Email already registered'); 
+        return; 
+      }
+      
+      const userData = { name, email, password, createdAt: new Date().toISOString() };
+      localStorage.setItem(`user-${email}`, JSON.stringify(userData));
+      localStorage.setItem('calculas-user', JSON.stringify({ name, email }));
+      document.getElementById('signupForm').reset();
+      showPage('botpage');
+    }
+    
+    function handleLogin(e) {
+      e.preventDefault();
+      clearErrors();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      
+      const userData = localStorage.getItem(`user-${email}`);
+      if (!userData) { 
+        showError('loginEmailError', 'Email not found'); 
+        return; 
+      }
+      
+      const user = JSON.parse(userData);
+      if (user.password !== password) { 
+        showError('loginPasswordError', 'Incorrect password'); 
+        return; 
+      }
+      
+      localStorage.setItem('calculas-user', JSON.stringify({ name: user.name, email: user.email }));
+      document.getElementById('loginForm').reset();
+      showPage('botpage');
+    }
+    
+    function validateEmail(email) {
+      if (!email.includes('@')) { 
+        showError('signupEmailError', 'Please enter a valid email'); 
+        return false; 
+      }
+      return true;
+    }
+    
+    function validatePassword(password) {
+      if (password.length < 6) { 
+        showError('signupPasswordError', 'Password must be at least 6 characters'); 
+        return false; 
+      }
+      return true;
+    }
+    
+    function showError(elementId, message) {
+      document.getElementById(elementId).textContent = message;
+      document.getElementById(elementId).style.animation = 'shake 0.5s ease-in-out';
+    }
+    
+    function clearErrors() {
+      ['signupEmailError', 'signupPasswordError', 'loginEmailError', 'loginPasswordError'].forEach(id => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = '';
+      });
+    }
+    
+    function logout() { 
+      localStorage.removeItem('calculas-user'); 
+      showPage('landing'); 
+    }
+
+    // Enhanced calculator functionality (your original code with improvements)
+    const GEMINI_API_KEY = "AIzaSyCKNTryhmrVBFUIeQxoklr4vpYn4wlsj70";
+    let dark = true;
+    
+    function toggleDarkMode() {
+      dark = !dark;
+      const newBg = dark
+        ? "linear-gradient(135deg, #191b28, #2b5876 100%)"
+        : "linear-gradient(90deg,#fcffd6,#ddecf7 100%)";
+      document.body.style.background = newBg;
+      document.body.style.color = dark ? "#f3f7fa" : "#222";
+      const container = document.getElementById("mainbox");
+      if (container) {
+        container.style.background = dark ? "rgba(34,36,54,0.99)" : "#f4faff";
+      }
+    }
+    
+    const queryEl = document.getElementById("query");
+    const resultEl = document.getElementById("result");
+    const explainEl = document.getElementById("explanation");
+    const historyEl = document.getElementById("history");
+    let history = JSON.parse(localStorage.getItem("aicalc-history") || "[]");
+    
+    function showHistory() {
+      if (!historyEl) return;
+      historyEl.innerHTML = "<b>History:</b>" + 
+        history.slice(-8).map((h, i) => 
+          `<div class='history-item' onclick='recallHistory(${i})'>${h.q}</div>`
+        ).join("");
+    }
+    
+    function recallHistory(idx) {
+      const data = history[history.length - 8 + idx];
+      if (queryEl) queryEl.value = data.q;
+      if (resultEl) resultEl.innerHTML = data.res;
+      if (explainEl) explainEl.innerHTML = data.expl;
+      if (typeof MathJax !== 'undefined') MathJax.typeset();
+    }
+    
+    async function calculate() {
+      if (!queryEl || !resultEl || !explainEl) return;
+      
+      const q = queryEl.value.trim();
+      if (!q) {
+        resultEl.textContent = "";
+        explainEl.innerHTML = "";
+        queryEl.classList.add("error");
+        return;
+      }
+      
+      queryEl.classList.remove("error");
+      resultEl.textContent = "🔄 Calculating...";
+      resultEl.style.animation = 'pulse 1s infinite';
+      explainEl.innerHTML = "";
+      
+      const prompt = `You are an expert AI calculator. For user input: "${q}", if it's a calculator feature (arithmetic, scientific, tip, wage, BMI, loan, conversions, date/time, savings, percentage, currency, unit, EMI, etc), solve it, show the answer only in the first line (if math expression, use LaTeX format), and briefly explain the steps in 2-4 lines below. Say 'Error' if input is not math or operation. Don't use words before the answer.\nAlso, say if using any special calculator (name the feature used in one line at end).`;
+      
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+      
+      try {
+        const res = await fetch(url + `?key=${GEMINI_API_KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        
+        if (!res.ok) {
+          resultEl.textContent = "❌ API error";
+          resultEl.style.animation = '';
+          return;
+        }
+        
+        const data = await res.json();
+        const resp = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "").trim();
+        const answer = resp.split("\n")[0];
+        const explain = resp.split("\n").slice(1).join("\n");
+        
+        resultEl.style.animation = '';
+        resultEl.innerHTML = answer;
+        explainEl.innerHTML = explain;
+        
+        if (typeof MathJax !== 'undefined') MathJax.typeset();
+        
+        history.push({ q, res: answer, expl: explain });
+        history = history.slice(-15);
+        localStorage.setItem("aicalc-history", JSON.stringify(history));
+        showHistory();
+        
+        // Add success animation
+        resultEl.style.animation = 'slideInUp 0.5s ease-out';
+        explainEl.style.animation = 'slideInUp 0.5s ease-out 0.1s both';
+        
+      } catch (e) {
+        resultEl.textContent = "❌ Error: " + (e.message || "Check your network or API key.");
+        resultEl.style.animation = '';
+      }
+    }
+    
+    function clearAll() {
+      if (queryEl) queryEl.value = "";
+      if (resultEl) resultEl.innerHTML = "";
+      if (explainEl) explainEl.innerHTML = "";
+    }
+    
+    function copyResult() {
+      if (!resultEl) return;
+      const text = resultEl.innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        resultEl.innerHTML += " <span style='color:#4ade80;font-size:0.86em;'>✓ Copied!</span>";
+        setTimeout(() => {
+          const copied = resultEl.querySelector('span');
+          if (copied) copied.remove();
+        }, 2000);
+      });
+    }
+    
+    let recognizing = false;
+    function startVoice() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert("Voice recognition not supported on this browser.");
+        return;
+      }
+      
+      const recognition = new webkitSpeechRecognition();
+      recognition.continuous = false;
+      recognition.lang = "en-US";
+      
+      recognition.onstart = () => {
+        recognizing = true;
+        if (queryEl) queryEl.placeholder = "🎤 Listening...";
+      };
+      
+      recognition.onresult = (evt) => {
+        const transcript = evt.results[0][0].transcript;
+        if (queryEl) queryEl.value = transcript;
+        recognizing = false;
+        if (queryEl) queryEl.placeholder = "Type any calculation...";
+      };
+      
+      recognition.onerror = () => { recognizing = false; };
+      recognition.onend = () => { 
+        recognizing = false; 
+        if (queryEl) queryEl.placeholder = "Type any calculation...";
+      };
+      
+      recognition.start();
+    }
+    
+    // Enhanced keyboard shortcuts
+    if (queryEl) {
+      queryEl.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") clearAll();
+        if (e.ctrlKey && e.key === "l") toggleDarkMode();
+        if (e.ctrlKey && e.key === "k") {
+          e.preventDefault();
+          clearAll();
+          queryEl.focus();
+        }
+      });
+    }
+    
+    // Auto-login check with smooth transition
+    window.onload = function() {
+      const savedUser = localStorage.getItem('calculas-user');
+      if (savedUser) { 
+        setTimeout(() => showPage('botpage'), 100);
+      } else { 
+        showPage('landing'); 
+      }
+      
+      // Initialize calculator history
+      setTimeout(showHistory, 200);
+    };
+    
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes fadeOut {
+        from { opacity: 1; transform: translateY(0); }
+        to { opacity: 0; transform: translateY(-20px); }
+      }
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+      @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+      @keyframes slideInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
